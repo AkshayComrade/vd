@@ -29,15 +29,17 @@ import com.example.vishwambara.ui.theme.VishwambaraTheme
 @Composable
 fun ProductGrid(
     modifier: Modifier = Modifier,
+    category: String?,
     onProductClick: (Product) -> Unit = {},
     onCartClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {}
 ) {
+    val products = if (category == null) dummyProducts else dummyProducts.filter { it.category == category }
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Vishwambara Dairy") },
+                title = { Text(if (category == "dairy") "Dairy Products" else "Spices") },
                 actions = {
                     IconButton(onClick = onSettingsClick) {
                         Icon(Icons.Default.Settings, contentDescription = "Settings")
@@ -55,7 +57,7 @@ fun ProductGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.padding(paddingValues).padding(8.dp)
         ) {
-            items(dummyProducts) { product ->
+            items(products) { product ->
                 ProductCard(product = product, onProductClick = { onProductClick(product) })
             }
         }
@@ -66,6 +68,6 @@ fun ProductGrid(
 @Composable
 fun ProductGridPreview() {
     VishwambaraTheme {
-        ProductGrid()
+        ProductGrid(category = "dairy")
     }
 }

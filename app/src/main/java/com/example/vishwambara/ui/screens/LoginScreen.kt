@@ -1,129 +1,165 @@
 package com.example.vishwambara.ui.screens
 
-import android.util.Patterns
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.vishwambara.ui.theme.VishwambaraTheme
+import androidx.compose.ui.unit.sp
 
 @Composable
-fun LoginScreen(modifier: Modifier = Modifier, loginViewModel: LoginViewModel = viewModel()) {
+fun LoginScreen(
+    modifier: Modifier = Modifier,
+    loginViewModel: LoginViewModel,
+    onLoginSuccess: () -> Unit = {}
+) {
     val uiState by loginViewModel.uiState.collectAsState()
-    var email by remember { mutableStateOf("") }
-    var otp by remember { mutableStateOf("") }
+
+    LaunchedEffect(uiState.loginSuccess) {
+        if (uiState.loginSuccess) {
+            onLoginSuccess()
+        }
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        if (uiState.loginSuccess) {
-            Text(
-                "Login Successful!",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-        } else {
-            Text("Login", style = MaterialTheme.typography.headlineLarge)
-            Spacer(modifier = Modifier.height(32.dp))
+        Text(
+            text = if (!uiState.isOtpRequested) "Login or Signup" else "Verify OTP",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+        
+        Text(
+            text = "Welcome to Vishwambara",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray
+        )
+        
+        Spacer(modifier = Modifier.height(40.dp))
 
-            OutlinedTextField(
-                value = email,
-                onValueChange = { email = it },
-                label = { Text("Email ID") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !uiState.isOtpRequested
-            )
+        // Email Field (Always shown, but disabled after OTP request)
+        OutlinedTextField(
+            value = uiState.email,
+            onValueChange = { loginViewModel.onEmailChange(it) },
+            label = { Text("Email ID") },
+            placeholder = { Text("example@gmail.com") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !uiState.isOtpRequested,
+            shape = MaterialTheme.shapes.medium
+        )
+
+        if (uiState.isOtpRequested) {
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            if (uiState.isNewUser) {
+                // Name Field (Required for NEW users only)
+                OutlinedTextField(
+                    value = uiState.name,
+                    onValueChange = { loginViewModel.onNameChange(it) },
+                    label = { Text("Full Name *") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                // Optional Phone Field
+                OutlinedTextField(
+                    value = uiState.phone,
+                    onValueChange = { loginViewModel.onPhoneChange(it) },
+                    label = { Text("Phone Number (Optional)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium
+                )
+            } else {
+                Text(
+                    text = "Welcome back 👋",
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
+            // OTP Field
             OutlinedTextField(
-                value = otp,
-                onValueChange = { if (it.length <= 6) otp = it.filter { char -> char.isDigit() } },
+                value = uiState.otp,
+                onValueChange = { loginViewModel.onOtpChange(it) },
                 label = { Text("6-Digit OTP") },
+                placeholder = { Text("0 0 0 0 0 0") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
-                enabled = uiState.isOtpRequested
+                shape = MaterialTheme.shapes.medium
             )
-            Spacer(modifier = Modifier.height(16.dp))
+        }
 
-            uiState.snackbarMessage?.let {
-                Snackbar(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    action = {
-                        Button(onClick = { loginViewModel.onSnackbarDismissed() }) {
-                            Text("Dismiss")
-                        }
-                    }
-                ) {
-                    Text(it, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-            }
+        Spacer(modifier = Modifier.height(24.dp))
 
+        uiState.snackbarMessage?.let {
+            Text(
+                text = it,
+                color = if (it.contains("OTP sent", true) || it.contains("Welcome back", true)) 
+                    MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
+
+        if (uiState.isLoading) {
+            CircularProgressIndicator()
+        } else {
             if (!uiState.isOtpRequested) {
                 Button(
-                    onClick = {
-                        if (email.isNotBlank() && Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                            loginViewModel.generateAndSendOtp(email)
-                        } else {
-                            loginViewModel.onInvalidEmail()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    onClick = { loginViewModel.checkIfUserExistsAndSendOtp() },
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    shape = MaterialTheme.shapes.medium
                 ) {
                     Text("Get OTP")
                 }
             } else {
                 Button(
-                    onClick = {
-                        if (otp == uiState.generatedOtp) {
-                            loginViewModel.onLoginSuccess()
-                        } else {
-                            loginViewModel.onInvalidOtp()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = otp.length == 6
+                    onClick = { loginViewModel.verifyOtpAndLogin() },
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    enabled = uiState.otp.length == 6,
+                    shape = MaterialTheme.shapes.medium
                 ) {
-                    Text("Login")
+                    Text(if (uiState.isNewUser) "Register & Login" else "Login")
+                }
+                
+                TextButton(
+                    onClick = { loginViewModel.checkIfUserExistsAndSendOtp() },
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    Text("Resend OTP", color = Color.Gray)
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun LoginScreenPreview() {
-    VishwambaraTheme {
-        LoginScreen()
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        Text(
+            text = "By continuing, you agree to our Terms of Service & Privacy Policy",
+            textAlign = TextAlign.Center,
+            fontSize = 12.sp,
+            color = Color.LightGray
+        )
     }
 }

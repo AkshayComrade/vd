@@ -12,7 +12,8 @@ val dummyProducts = listOf(
         variant = ProductVariant.MilkVariant(
             quantityOptions = listOf("250 ml", "500 ml", "1000 ml"),
             qualityTags = listOf("Farm Fresh", "No Preservatives")
-        )
+        ),
+        category = "dairy"
     ),
     Product(
         id = 2,
@@ -22,7 +23,8 @@ val dummyProducts = listOf(
         imageRes = R.drawable.curd,
         variant = ProductVariant.CurdVariant(
             quantityOptions = listOf("250 ml", "500 ml", "1000 ml")
-        )
+        ),
+        category = "dairy"
     ),
     Product(
         id = 3,
@@ -33,7 +35,8 @@ val dummyProducts = listOf(
         variant = ProductVariant.PaneerVariant(
             types = listOf("Low Fat Paneer", "Regular Paneer", "High Protein Paneer"),
             quantityOptions = listOf("200 g", "500 g", "1000 g")
-        )
+        ),
+        category = "dairy"
     ),
     Product(
         id = 4,
@@ -43,6 +46,18 @@ val dummyProducts = listOf(
         imageRes = R.drawable.butter,
         variant = ProductVariant.ButterVariant(
             quantityOptions = listOf("50 g", "100 g", "250 g", "500 g", "1000 g")
-        )
+        ),
+        category = "dairy"
+    ),
+    Product(
+        id = 5,
+        name = "Turmeric",
+        description = "Fresh Turmeric",
+        price = 0.99,
+        imageRes = R.drawable.spices,
+        variant = ProductVariant.SpicesVariant(
+            quantityOptions = listOf("50 g", "100 g", "250 g")
+        ),
+        category = "spices"
     )
 )

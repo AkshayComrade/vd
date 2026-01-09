@@ -8,5 +8,6 @@ data class Product(
     val description: String,
     val price: Double,
     @DrawableRes val imageRes: Int,
-    val variant: ProductVariant
+    val variant: ProductVariant,
+    val category: String
 )

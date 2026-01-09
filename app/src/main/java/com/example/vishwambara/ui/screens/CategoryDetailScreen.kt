@@ -86,6 +86,11 @@ fun CategoryDetailScreen(product: Product, modifier: Modifier = Modifier) {
                 selectedQuantity = selectedQuantity,
                 onQuantitySelected = { selectedQuantity = it }
             )
+            is ProductVariant.SpicesVariant -> SpicesDetails(
+                variant = variant,
+                selectedQuantity = selectedQuantity,
+                onQuantitySelected = { selectedQuantity = it }
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -131,6 +136,11 @@ fun PaneerDetails(
 
 @Composable
 fun ButterDetails(variant: ProductVariant.ButterVariant, selectedQuantity: String, onQuantitySelected: (String) -> Unit) {
+    OptionSelector(title = "Quantity", options = variant.quantityOptions, selectedOption = selectedQuantity, onOptionSelected = onQuantitySelected)
+}
+
+@Composable
+fun SpicesDetails(variant: ProductVariant.SpicesVariant, selectedQuantity: String, onQuantitySelected: (String) -> Unit) {
     OptionSelector(title = "Quantity", options = variant.quantityOptions, selectedOption = selectedQuantity, onOptionSelected = onQuantitySelected)
 }
 
