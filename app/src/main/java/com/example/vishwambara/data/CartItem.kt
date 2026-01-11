@@ -1,11 +1,9 @@
 package com.example.vishwambara.data
 
-import androidx.annotation.DrawableRes
-
 data class CartItem(
-    val id: Int,
+    val id: String,
     val name: String,
     val price: Double,
-    @DrawableRes val imageRes: Int,
+    val imageUrl: String,
     var quantity: Int
 )

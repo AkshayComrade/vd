@@ -1,13 +1,11 @@
 package com.example.vishwambara.data
 
-import androidx.annotation.DrawableRes
-
 data class Product(
-    val id: Int,
-    val name: String,
-    val description: String,
-    val price: Double,
-    @DrawableRes val imageRes: Int,
-    val variant: ProductVariant,
-    val category: String
+    val id: String = "",
+    val name: String = "",
+    val category: String = "",
+    val variant: String = "",
+    val price: Int = 0,
+    val imageUrl: String = "",
+    val inStock: Boolean = true
 )

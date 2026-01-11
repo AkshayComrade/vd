@@ -2,11 +2,6 @@ package com.example.vishwambara.ui.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,22 +12,33 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.vishwambara.data.ProductRepository
 import com.example.vishwambara.data.SessionManager
 import com.example.vishwambara.data.UserRepository
-import com.example.vishwambara.data.dummyProducts
 import com.example.vishwambara.ui.screens.*
+
+class ProductViewModelFactory(private val repository: ProductRepository) : androidx.lifecycle.ViewModelProvider.Factory {
+    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(ProductViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return ProductViewModel(repository) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
+    }
+}
 
 @Composable
 fun NavGraph(navController: NavHostController) {
     val context = LocalContext.current
     val userRepository = UserRepository(context)
     val sessionManager = SessionManager(context)
+    val productRepository = ProductRepository()
+    
     val loginViewModel: LoginViewModel = viewModel(factory = LoginViewModelFactory(userRepository, sessionManager))
     val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModelFactory(userRepository, sessionManager))
+    val productViewModel: ProductViewModel = viewModel(factory = ProductViewModelFactory(productRepository))
     
-    val isLoggedIn by sessionManager.isLoggedIn.collectAsState(initial = null)
-
-    if (isLoggedIn == null) return
+    val isLoggedIn by sessionManager.isLoggedIn.collectAsState(initial = false)
 
     NavHost(
         navController = navController,
@@ -86,6 +92,7 @@ fun NavGraph(navController: NavHostController) {
             val category = backStackEntry.arguments?.getString("category")
             ProductGrid(
                 category = category,
+                viewModel = productViewModel,
                 onProductClick = { product ->
                     navController.navigate(Screen.ProductDetail.createRoute(product.id))
                 },
@@ -96,12 +103,16 @@ fun NavGraph(navController: NavHostController) {
         
         composable(
             route = Screen.ProductDetail.route,
-            arguments = listOf(navArgument("productId") { type = NavType.IntType })
+            arguments = listOf(navArgument("productId") { type = NavType.StringType })
         ) { backStackEntry ->
-            val productId = backStackEntry.arguments?.getInt("productId")
-            val product = dummyProducts.find { it.id == productId }
-            if (product != null) {
-                CategoryDetailScreen(product = product)
+            val productId = backStackEntry.arguments?.getString("productId")
+            val uiState by productViewModel.uiState.collectAsState()
+            
+            if (uiState is ProductUiState.Success) {
+                val product = (uiState as ProductUiState.Success).products.find { it.id == productId }
+                if (product != null) {
+                    CategoryDetailScreen(product = product)
+                }
             }
         }
         

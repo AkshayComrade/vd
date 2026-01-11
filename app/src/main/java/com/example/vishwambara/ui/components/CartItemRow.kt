@@ -1,6 +1,5 @@
 package com.example.vishwambara.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,12 +17,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.vishwambara.data.CartItem
-import com.example.vishwambara.data.dummyCartItems
 
 @Composable
 fun CartItemRow(
@@ -37,10 +36,11 @@ fun CartItemRow(
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(id = item.imageRes),
+        AsyncImage(
+            model = item.imageUrl,
             contentDescription = item.name,
-            modifier = Modifier.size(64.dp)
+            modifier = Modifier.size(64.dp),
+            contentScale = ContentScale.Crop
         )
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -65,5 +65,15 @@ fun CartItemRow(
 @Preview(showBackground = true)
 @Composable
 fun CartItemRowPreview() {
-    CartItemRow(item = dummyCartItems.first(), onQuantityChanged = {}, onRemoveItem = {})
+    CartItemRow(
+        item = CartItem(
+            id = "1",
+            name = "Sample Product",
+            price = 50.0,
+            imageUrl = "",
+            quantity = 1
+        ),
+        onQuantityChanged = {},
+        onRemoveItem = {}
+    )
 }

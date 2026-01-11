@@ -9,7 +9,7 @@ sealed class Screen(val route: String) {
         fun createRoute(category: String) = "product_grid/$category"
     }
     object ProductDetail : Screen("product_detail/{productId}") {
-        fun createRoute(productId: Int) = "product_detail/$productId"
+        fun createRoute(productId: String) = "product_detail/$productId"
     }
     object Cart : Screen("cart_screen")
     object Checkout : Screen("checkout_screen")
